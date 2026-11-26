@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') || 'light dark';
+    } catch (_) {}
+  </script>
+  <meta name="description" content="Pickup for iOS &amp; iPadOS：瑞士国际主义网格与黑白透明毛玻璃日记本。支持本地导入导出、自动定时本地备份、红笔圈日时间线、零媒体上传 AI Hub 与免 $99 开发者费无线侧载。">
+  <meta property="og:title" content="Pickup — 把日子，拾起来。（iPhone &amp; iPad）">
+  <meta property="og:description" content="瑞士网格黑白毛玻璃日记本，100% 互通 Android v2 备份，免 $99 Apple 开发者费自由装机。">
+  <meta property="og:image" content="assets/video-poster.png?v=4">
+  <link rel="icon" href="assets/icon.png?v=4" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon.png?v=4">
+  <link rel="alternate" hreflang="en" href="en.html">
+  <link rel="stylesheet" href="style.css?v=5">
+  <script src="translations.js?v=4" defer></script>
+  <script src="app.js?v=4" defer></script>
+  <title>Pickup — 把日子，拾起来。</title>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+
+  <!-- Inline SVG optical filter & Swiss technical symbols -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="liquid-glass-refraction" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="11" result="noise"/>
+        <feGaussianBlur in="noise" stdDeviation="2.0" result="smoothNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h7v16H4V4Zm7 0h9v16h-9M6 8h2m-2 4h2m7-4h3m-3 4h3"/></symbol>
+    <symbol id="i-timeline" viewBox="0 0 24 24"><path d="M5 3v18m4-15h11M9 12h7m-7 6h11"/><rect x="3.5" y="4.5" width="3" height="3"/><rect x="3.5" y="10.5" width="3" height="3"/><rect x="3.5" y="16.5" width="3" height="3"/></symbol>
+    <symbol id="i-revisit" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 3 8M3 5v6h6m3-4v6l4 2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/></symbol>
+    <symbol id="i-vault" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><rect x="9" y="9" width="6" height="6"/><path d="M12 7v2m0 6v2m3-5h2M7 12h2"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
+  </svg>
+
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Top Sticky Swiss Architectural Specification Bar -->
+  <header class="top-bar" id="top-bar">
+    <div class="top-bar-inner">
+      <a class="brand-cell" href="#main-content" aria-label="Pickup 首页">
+        <span class="swiss-square" aria-hidden="true"></span>
+        <img src="assets/icon.png?v=4" width="22" height="22" alt="">
+        <span>PICKUP</span>
+        <span class="brand-tag">// IOS 26</span>
+      </a>
+
+      <nav class="header-nav" aria-label="主导航">
+        <a href="#experience"><span>00</span> 实机体验</a>
+        <a href="#features"><span>01</span> 功能矩阵</a>
+        <a href="#film"><span>02</span> 影像图版</a>
+        <a href="#privacy"><span>04</span> 数据金库</a>
+        <a href="#build"><span>05</span> 免费侧载</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="top-cell-btn" href="en.html" hreflang="en" lang="en" aria-label="Switch to English">EN</a>
+        <button type="button" class="top-cell-btn" id="theme-toggle" aria-pressed="false" aria-label="切换素白与碳黑瑞士网格外观">
+          <span class="scheme-state-dark">
+            <svg aria-hidden="true"><use href="#i-moon"/></svg>
+            <span class="scheme-label-text">碳黑</span>
+          </span>
+          <span class="scheme-state-light">
+            <svg aria-hidden="true"><use href="#i-sun"/></svg>
+            <span class="scheme-label-text">素纸</span>
+          </span>
+        </button>
+        <a class="top-cell-btn top-cell-ipa" href="https://github.com/smartlotus/pickup-ios/releases/latest" target="_blank" rel="noopener noreferrer">获取 IPA ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="swiss-frame" tabindex="-1">
+    <!-- 12-Column Swiss Coordinate Ruler -->
+    <div class="swiss-ruler" aria-hidden="true">
+      <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span>
+      <span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span>
+    </div>
+
+    <!-- SECTION 00: SWISS HERO POSTER & LIVE INTERACTIVE SPECIMEN -->
+    <section class="swiss-hero" id="hero-section" data-device="iphone" aria-labelledby="hero-title">
+      <div class="hero-poster">
+        <div class="hero-poster-top">
+          <span class="mono-index"><span class="swiss-square" aria-hidden="true"></span> 00 / 个人本地记忆档案馆 · IPHONE &amp; IPAD</span>
+          <span class="hero-coords">47.3769° N · 8.5417° E // REV 2.0</span>
+        </div>
+
+        <div class="hero-headline-block">
+          <h1 id="hero-title">把日子，<br><span class="swiss-underline">拾</span>起来。</h1>
+          <p class="hero-lead-line">
+            一段文字，一张实况，一首此刻在听的歌——以瑞士网格黑白排版与 iOS 透明毛玻璃安静留存日常，按计划自动本地备份，也给过去的自己写回一句回应。
+          </p>
+        </div>
+
+        <div class="hero-subgrid">
+          <div class="hero-subcell">
+            <span class="spec-label">00.1 // 设计纲领</span>
+            <p class="swiss-prose">
+              不依赖 App Store 上架与云端账号。全部日记以开放标准保留于本机，与 Pickup Android / Web v2 双向无损互通。
+            </p>
+          </div>
+          <div class="hero-subcell">
+            <span class="spec-label">00.2 // 技术参数</span>
+            <ul class="hero-spec-list">
+              <li><strong>¥0 / $0</strong><span>免 $99 开发者费侧载 · 无线续签</span></li>
+              <li><strong>0 bytes</strong><span>AI 问答绝不发送图片与视频</span></li>
+              <li><strong>AES-256</strong><span>墨黑毛玻璃与素白双主题 · MIT</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="hero-actions-strip">
+          <a class="swiss-btn swiss-btn-primary" href="#experience">在线体验液态玻璃 <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <button type="button" class="swiss-btn swiss-btn-secondary" command="show-modal" commandfor="film-dialog">观看 60fps 介绍片</button>
+          <a class="swiss-btn swiss-btn-link" href="https://github.com/smartlotus/pickup-ios" target="_blank" rel="noopener noreferrer">GITHUB 源码 ↗</a>
+        </div>
+      </div>
+
+      <!-- Right Specimen Plinth (FIG. 01 Live Simulator) -->
+      <div class="hero-specimen" id="experience">
+        <div class="specimen-bar">
+          <span class="specimen-label"><span class="swiss-square" aria-hidden="true"></span> FIG. 01 // 实时交互标本</span>
+          <div class="specimen-controls">
+            <div class="device-tablist" role="tablist" aria-label="设备形态切换" focusgroup="tablist nomemory">
+              <button type="button" role="tab" class="seg-tab-btn" id="dev-tab-iphone" aria-selected="true" focusgroupstart data-device="iphone">iPhone</button>
+              <button type="button" role="tab" class="seg-tab-btn" id="dev-tab-ipad" aria-selected="false" data-device="ipad">iPad Split-View</button>
+            </div>
+            <button type="button" class="reset-icon-btn" id="sim-reset-btn" aria-label="重置演示数据" title="重置演示数据">↻</button>
+          </div>
+        </div>
+
+        <div class="specimen-mat">
+          <span class="reg-mark reg-tl" aria-hidden="true">+</span>
+          <span class="reg-mark reg-tr" aria-hidden="true">+</span>
+          <span class="reg-mark reg-bl" aria-hidden="true">+</span>
+          <span class="reg-mark reg-br" aria-hidden="true">+</span>
+
+          <div class="simulator-stage" id="simulator-stage" data-device="iphone">
+            <div class="device-bezel">
+              <div class="device-screen">
+                <div class="device-status-bar" aria-hidden="true">
+                  <span>09:41</span>
+                  <div class="dynamic-island"></div>
+                  <span class="ipad-split-badge">IPADOS 26 · SPLIT VIEW</span>
+                  <span>100%</span>
+                </div>
+
+                <div class="sim-workspace">
+                  <aside class="sim-ipad-sidebar" aria-label="iPad 侧边导航栏">
+                    <div>
+                      <div class="ipad-sidebar-brand">
+                        <img src="assets/icon.png?v=4" width="20" height="20" alt="">
+                        <span>Pickup</span>
+                      </div>
+                      <div class="ipad-sidebar-nav" role="tablist" aria-orientation="vertical" aria-label="iPad 功能栏目" focusgroup="tablist nomemory">
+                        <button type="button" role="tab" class="ipad-nav-btn" id="ipad-tab-journal" aria-selected="true" focusgroupstart data-sim-tab="journal"><span>日记</span><span>05</span></button>
+                        <button type="button" role="tab" class="ipad-nav-btn" id="ipad-tab-timeline" aria-selected="false" data-sim-tab="timeline"><span>时间线</span><span>07</span></button>
+                        <button type="button" role="tab" class="ipad-nav-btn" id="ipad-tab-revisit" aria-selected="false" data-sim-tab="revisit"><span>去留</span><span>01</span></button>
+                        <button type="button" role="tab" class="ipad-nav-btn" id="ipad-tab-ai" aria-selected="false" data-sim-tab="ai"><span>AI Hub</span><span>0B</span></button>
+                        <button type="button" role="tab" class="ipad-nav-btn" id="ipad-tab-vault" aria-selected="false" data-sim-tab="vault"><span>数据金库</span><span>ZIP</span></button>
+                      </div>
+                    </div>
+                    <div class="ipad-kbd-row">
+                      <kbd>⌘N</kbd><kbd>⌘F</kbd><kbd>⌘1–5</kbd>
+                    </div>
+                  </aside>
+
+                  <div class="sim-main-col">
+                    <div class="sim-app-header">
+                      <span class="sim-app-title">Pickup</span>
+                      <span class="sim-streak-pill"><span class="sim-streak-dot" aria-hidden="true"></span> 连续 7 天</span>
+                    </div>
+
+                    <div class="sim-panels-stack">
+                      <div role="tabpanel" id="sim-panel-journal" aria-labelledby="dock-tab-journal">
+                        <div class="panel-inner">
+                          <label for="sim-search-input" class="visually-hidden">搜索记录、歌曲、标签或回看</label>
+                          <input type="search" id="sim-search-input" class="sim-search-input" placeholder="搜索记录、歌曲、标签或回看…">
+                          <div class="sim-filter-strip" role="group" aria-label="日记筛选">
+                            <button type="button" class="chip-btn" data-journal-filter="all" aria-pressed="true">全部</button>
+                            <button type="button" class="chip-btn" data-journal-filter="today" aria-pressed="false">今天</button>
+                            <button type="button" class="chip-btn" data-journal-filter="photos" aria-pressed="false">有图</button>
+                            <button type="button" class="chip-btn" data-journal-filter="reflections" aria-pressed="false">有回看</button>
+                            <button type="button" class="chip-btn" data-journal-filter="pinned" aria-pressed="false">星标</button>
+                          </div>
+                          <div id="sim-journal-list" class="sim-entry-list">
+                            <article class="sim-entry-card">
+                              <div class="entry-meta-row"><span>今天 · 20:14</span></div>
+                              <p class="entry-prose">下班换了一条绕远的路，路过转角花店挑了一束洋甘菊。</p>
+                            </article>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div role="tabpanel" id="sim-panel-timeline" aria-labelledby="dock-tab-timeline" hidden="until-found">
+                        <div class="panel-inner">
+                          <div class="calendar-card">
+                            <div class="calendar-header">
+                              <strong>2026 年 11 月</strong>
+                              <span class="badge-tag">红笔圈起有记忆的日子</span>
+                            </div>
+                            <div class="calendar-weekdays" aria-hidden="true">
+                              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                            </div>
+                            <div id="sim-calendar-days" class="calendar-days"></div>
+                          </div>
+                          <div id="sim-timeline-selected" class="sim-entry-list"></div>
+                          <div id="sim-on-this-day" class="on-this-day-card"></div>
+                        </div>
+                      </div>
+
+                      <div role="tabpanel" id="sim-panel-revisit" aria-labelledby="dock-tab-revisit" hidden="until-found">
+                        <div class="panel-inner">
+                          <div class="revisit-header">
+                            <span class="mono-kicker">今日偶遇 // REVISIT</span>
+                            <button type="button" id="sim-revisit-shuffle" class="sim-mini-btn">↻ 换一条记忆</button>
+                          </div>
+                          <div id="sim-revisit-card" class="revisit-card"></div>
+                          <form id="sim-revisit-form" class="revisit-reply-form">
+                            <label for="sim-revisit-input" class="visually-hidden">给过去的自己写一句回应</label>
+                            <input id="sim-revisit-input" type="text" placeholder="给过去的自己写一句回应…" required>
+                            <button type="submit">写入回看</button>
+                          </form>
+                        </div>
+                      </div>
+
+                      <div role="tabpanel" id="sim-panel-ai" aria-labelledby="dock-tab-ai" hidden="until-found">
+                        <div class="panel-inner">
+                          <div class="sim-filter-strip" role="group" aria-label="AI 检索范围">
+                            <button type="button" class="chip-btn" data-ai-scope="intelligent" aria-pressed="true">智能匹配</button>
+                            <button type="button" class="chip-btn" data-ai-scope="all" aria-pressed="false">全部</button>
+                            <button type="button" class="chip-btn" data-ai-scope="custom" aria-pressed="false">日期范围</button>
+                          </div>
+                          <div class="sim-filter-strip" role="group" aria-label="提问模板">
+                            <button type="button" class="chip-btn" data-ai-prompt="calm" aria-pressed="true">哪些瞬间最平静？</button>
+                            <button type="button" class="chip-btn" data-ai-prompt="songs" aria-pressed="false">近期听歌</button>
+                            <button type="button" class="chip-btn" data-ai-prompt="summary" aria-pressed="false">总结</button>
+                          </div>
+                          <div id="sim-ai-disclosure" class="ai-disclosure-card"></div>
+                          <div id="sim-ai-answer" class="ai-answer-box"></div>
+                        </div>
+                      </div>
+
+                      <div role="tabpanel" id="sim-panel-vault" aria-labelledby="dock-tab-vault" hidden="until-found">
+                        <div class="panel-inner">
+                          <div class="vault-ring-row">
+                            <svg id="sim-storage-ring" class="storage-ring-svg" viewBox="0 0 120 120" role="img" aria-labelledby="ring-title">
+                              <title id="ring-title">本地存储分布环状图</title>
+                            </svg>
+                            <ul id="sim-storage-legend" class="storage-legend"></ul>
+                          </div>
+
+                          <div class="vault-controls-card">
+                            <div class="sim-filter-strip" role="group" aria-label="自动备份频率">
+                              <button type="button" class="chip-btn" data-vault-freq="6h" aria-pressed="false">每 6 小时</button>
+                              <button type="button" class="chip-btn" data-vault-freq="daily" aria-pressed="true">每天 22:30</button>
+                              <button type="button" class="chip-btn" data-vault-freq="weekly" aria-pressed="false">每周</button>
+                            </div>
+                            <div class="sim-filter-strip" role="group" aria-label="保留策略">
+                              <button type="button" class="chip-btn" data-vault-ret="7" aria-pressed="true">保留 7 份</button>
+                              <button type="button" class="chip-btn" data-vault-ret="15" aria-pressed="false">保留 15 份</button>
+                              <button type="button" class="chip-btn" data-vault-ret="all" aria-pressed="false">保留全部</button>
+                            </div>
+                            <div class="sim-filter-strip" role="group" aria-label="导出格式">
+                              <button type="button" class="chip-btn" data-vault-format="zip" aria-pressed="true">v2 ZIP</button>
+                              <button type="button" class="chip-btn" data-vault-format="vault" aria-pressed="false">AES-256 加密包</button>
+                              <button type="button" class="chip-btn" data-vault-format="markdown" aria-pressed="false">Markdown</button>
+                            </div>
+                            <button type="button" id="sim-vault-backup-btn" class="vault-sim-btn">立即模拟备份</button>
+                            <div id="sim-vault-toast" class="sim-toast" role="status" hidden></div>
+                            <pre id="sim-vault-preview" class="vault-format-pre"></pre>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="sim-iphone-dock" role="tablist" aria-label="iPhone 底部导航" focusgroup="tablist nomemory">
+                      <button type="button" role="tab" class="dock-tab-btn" id="dock-tab-journal" aria-selected="true" focusgroupstart data-sim-tab="journal">日记</button>
+                      <button type="button" role="tab" class="dock-tab-btn" id="dock-tab-timeline" aria-selected="false" data-sim-tab="timeline">时间线</button>
+                      <button type="button" role="tab" class="dock-tab-btn" id="dock-tab-revisit" aria-selected="false" data-sim-tab="revisit">去留</button>
+                      <button type="button" role="tab" class="dock-tab-btn" id="dock-tab-ai" aria-selected="false" data-sim-tab="ai">AI Hub</button>
+                      <button type="button" role="tab" class="dock-tab-btn" id="dock-tab-vault" aria-selected="false" data-sim-tab="vault">数据</button>
+                    </div>
+                  </div>
+
+                  <aside class="sim-ipad-inspector" aria-label="iPad 右侧检查器">
+                    <div id="sim-inspector-content"></div>
+                  </aside>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="specimen-caption">
+          <span>交互标本 // 点击切换五个空间或 iPad 形态</span>
+          <span>墨黑毛玻璃 + 素白网格</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 01: SYSTEM MATRIX -->
+    <section class="swiss-band" id="features" aria-labelledby="features-title">
+      <div class="band-aside">
+        <div class="band-aside-sticky">
+          <p class="mono-index"><span class="swiss-square" aria-hidden="true"></span> 01 / 功能矩阵</p>
+          <h2 class="swiss-h2" id="features-title" style="margin-block-start: 1rem;">五个模块。<br>秩序分明。</h2>
+          <p class="swiss-prose" style="margin-block-start: 1.25rem;">
+            承袭原版 Pickup 黑白极简克制精神，并以瑞士国际主义栅格系统重构信息层级，匹配 iOS 透明毛玻璃质感。
+          </p>
+        </div>
+      </div>
+
+      <div class="band-main">
+        <article class="matrix-row">
+          <span class="matrix-num">01.1</span>
+          <div class="matrix-title-col"><h3>日记</h3><span>Capture</span></div>
+          <div class="matrix-body">
+            <p>写下片刻想法，附加照片、视频、Live Photo 实况或 Apple Pencil 速记涂鸦，并记录此刻单曲。本地草稿实时留存。</p>
+            <span class="matrix-meta">文字 · 实况照片 · 音乐 · 离线检索</span>
+          </div>
+          <svg aria-hidden="true"><use href="#i-book"/></svg>
+        </article>
+
+        <article class="matrix-row">
+          <span class="matrix-num">01.2</span>
+          <div class="matrix-title-col"><h3>时间线</h3><span>Return</span></div>
+          <div class="matrix-body">
+            <p>瑞士信号红笔在月历上圈出有记录的日子。点选任意日期回看当天片段，自动聚合连续天数与「往年今日」回响。</p>
+            <span class="matrix-meta">月历网格 · 红笔标记 · 往年今日</span>
+          </div>
+          <svg aria-hidden="true"><use href="#i-timeline"/></svg>
+        </article>
+
+        <article class="matrix-row">
+          <span class="matrix-num">01.3</span>
+          <div class="matrix-title-col"><h3>去留</h3><span>Dialogue</span></div>
+          <div class="matrix-body">
+            <p>每日偶遇一条旧日胶囊或随时随机抽取，阅读当时心境，并在原日记底部追加此刻的跨时空回应。</p>
+            <span class="matrix-meta">每日偶遇 · 随机拾取 · 回应写回</span>
+          </div>
+          <svg aria-hidden="true"><use href="#i-revisit"/></svg>
+        </article>
+
+        <article class="matrix-row">
+          <span class="matrix-num">01.4</span>
+          <div class="matrix-title-col"><h3>AI Hub</h3><span>Consent</span></div>
+          <div class="matrix-body">
+            <p>自主接入 OpenAI、Claude 或本地模型。每次请求前弹出纯文本披露预览，照片与视频永远 0 bytes 离开设备。</p>
+            <span class="matrix-meta">自选模型 · 发送前披露 · 0 BYTES 媒体</span>
+          </div>
+          <svg aria-hidden="true"><use href="#i-spark"/></svg>
+        </article>
+
+        <article class="matrix-row">
+          <span class="matrix-num">01.5</span>
+          <div class="matrix-title-col"><h3>数据保险箱</h3><span>Sovereignty</span></div>
+          <div class="matrix-body">
+            <p>完整支持 Android v2 `.zip`、AES-256-GCM `.pickupvault` 与 Markdown 导入导出；支持定时备份至文件 App、iCloud 或 NAS，一键扫描孤儿冗余媒体。</p>
+            <span class="matrix-meta">导入导出 · 定时自动备份 · 存储体检</span>
+          </div>
+          <svg aria-hidden="true"><use href="#i-vault"/></svg>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 02: 60FPS FILM & SWISS CONTACT-SHEET PLATES -->
+    <section id="film" aria-labelledby="film-title">
+      <div class="film-band">
+        <div class="film-meta-col">
+          <div>
+            <p class="mono-index"><span class="swiss-square" aria-hidden="true"></span> 02 / 产品短片</p>
+            <h2 class="swiss-h2" id="film-title" style="margin-block-start: 1rem;">60fps 黑白与毛玻璃映像。</h2>
+            <p class="swiss-prose" style="margin-block-start: 1.25rem;">
+              34 秒 1080p 产品影像呈现墨黑毛玻璃与素白双主题、iPadOS 三栏工作台、红笔时间线及免 $99 侧载与定时本地备份全流程。
+            </p>
+          </div>
+
+          <div class="film-inline-actions">
+            <button type="button" class="swiss-btn swiss-btn-primary" command="show-modal" commandfor="film-dialog">观看 60fps 介绍片</button>
+            <a class="swiss-btn swiss-btn-secondary" href="assets/pickup-ios-intro.mp4?v=4" download="pickup-ios-intro.mp4">下载 MP4 ↓</a>
+          </div>
+        </div>
+
+        <div class="film-screen-col">
+          <button type="button" class="film-poster-trigger" command="show-modal" commandfor="film-dialog" aria-label="播放 Pickup for iOS 60fps 介绍短片">
+            <img src="assets/video-poster.png?v=4" width="1280" height="720" decoding="async" alt="Pickup for iOS 黑白透明毛玻璃 60fps 介绍短片封面">
+            <span class="film-play-overlay" aria-hidden="true">
+              <span class="film-play-badge">▶ 播放影像 · 1080P 60FPS</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="contact-sheet-header" id="gallery">
+        <span class="mono-index"><span class="swiss-square" aria-hidden="true"></span> CONTACT SHEET // SWIFTUI 实机印样</span>
+        <span class="mono-index">FIG. 02 — FIG. 07</span>
+      </div>
+
+      <div class="contact-sheet">
+        <figure class="plate-card">
+          <div class="plate-head"><span class="plate-fig">FIG. 02</span><span>588 × 1278 PX</span></div>
+          <div class="plate-mat">
+            <button type="button" class="screen-frame-btn" data-lightbox-src="assets/screens/iphone-journal.png?v=4" data-lightbox-title="FIG. 02 · 日记 Capture（墨黑毛玻璃）">
+              <img src="assets/screens/iphone-journal.png?v=4" width="588" height="1278" decoding="async" alt="Pickup iPhone 日记流墨黑毛玻璃实机画面">
+            </button>
+          </div>
+          <figcaption class="plate-foot"><strong>日记 Capture</strong><span>墨黑毛玻璃</span></figcaption>
+        </figure>
+
+        <figure class="plate-card">
+          <div class="plate-head"><span class="plate-fig">FIG. 03</span><span>588 × 1278 PX</span></div>
+          <div class="plate-mat">
+            <button type="button" class="screen-frame-btn" data-lightbox-src="assets/screens/iphone-timeline.png?v=4" data-lightbox-title="FIG. 03 · 时间线 Timeline（红笔圈日）">
+              <img src="assets/screens/iphone-timeline.png?v=4" width="588" height="1278" decoding="async" alt="Pickup iPhone 时间线红笔圈日画面">
+            </button>
+          </div>
+          <figcaption class="plate-foot"><strong>时间线 Timeline</strong><span>红笔圈日</span></figcaption>
+        </figure>
+
+        <figure class="plate-card">
+          <div class="plate-head"><span class="plate-fig">FIG. 04</span><span>588 × 1278 PX</span></div>
+          <div class="plate-mat">
+            <button type="button" class="screen-frame-btn" data-lightbox-src="assets/screens/iphone-revisit.png?v=4" data-lightbox-title="FIG. 04 · 去留 Revisit（跨时空写回）">
+              <img src="assets/screens/iphone-revisit.png?v=4" width="588" height="1278" decoding="async" alt="Pickup iPhone 去留页面偶遇旧日卡片">
+            </button>
+          </div>
+          <figcaption class="plate-foot"><strong>去留 Revisit</strong><span>跨时空写回</span></figcaption>
+        </figure>
+
+        <figure class="plate-card">
+          <div class="plate-head"><span class="plate-fig">FIG. 05</span><span>588 × 1278 PX</span></div>
+          <div class="plate-mat">
+            <button type="button" class="screen-frame-btn" data-lightbox-src="assets/screens/iphone-datavault.png?v=4" data-lightbox-title="FIG. 05 · 数据保险箱（定时本地备份）">
+              <img src="assets/screens/iphone-datavault.png?v=4" width="588" height="1278" decoding="async" alt="Pickup iPhone 数据中心存储环与自动备份页面">
+            </button>
+          </div>
+          <figcaption class="plate-foot"><strong>数据保险箱</strong><span>导入导出 · 定时备份</span></figcaption>
+        </figure>
+
+        <figure class="plate-card">
+          <div class="plate-head"><span class="plate-fig">FIG. 06</span><span>588 × 1278 PX</span></div>
+          <div class="plate-mat">
+            <button type="button" class="screen-frame-btn" data-lightbox-src="assets/screens/iphone-mono.png?v=4" data-lightbox-title="FIG. 06 · 素白毛玻璃（Paper Light）">
+              <img src="assets/screens/iphone-mono.png?v=4" width="588" height="1278" decoding="async" alt="Pickup iPhone 素白纸墨透明毛玻璃界面">
+            </button>
+          </div>
+          <figcaption class="plate-foot"><strong>素白毛玻璃</strong><span>Paper Light Glass</span></figcaption>
+        </figure>
+
+        <figure class="plate-card">
+          <div class="plate-head"><span class="plate-fig">SPEC.</span><span>SWISS SYSTEM</span></div>
+          <div class="plate-mat" style="align-items: flex-start; justify-content: space-between; flex-direction: column; width: 100%; background: var(--bg);">
+            <span class="mono-kicker">设计规范 // 2026</span>
+            <p style="font-size: 3.5rem; font-weight: 700; letter-spacing: -0.05em; line-height: 0.9;">拾<br>0–9</p>
+            <p class="swiss-prose" style="font-size: 0.8125rem;">
+              档案纸白 #F4F3EF · 碳黑 #090909 · 信号红 #E30613。12 列显性极细栅格，零多余装饰噪音。
+            </p>
+          </div>
+          <figcaption class="plate-foot"><strong>瑞士黑白栅格</strong><span>Objective Order</span></figcaption>
+        </figure>
+      </div>
+
+      <!-- Dedicated Full-Width Architectural Plate for iPad Pro Split-View -->
+      <div class="ipad-plate-band">
+        <div class="ipad-plate-info">
+          <div>
+            <p class="mono-index"><span class="swiss-square" aria-hidden="true"></span> FIG. 07 // IPADOS 26</p>
+            <h3 style="font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; margin-block-start: 0.75rem;">iPad Pro Split-View</h3>
+            <p class="swiss-prose" style="margin-block-start: 0.75rem;">
+              原生三栏 NavigationSplitView 工作台，统筹侧边导航、透明毛玻璃卡片流与 Apple Pencil 手绘速记，完整支持外接键盘快捷键（<code>⌘N</code>、<code>⌘1–5</code>、<code>⇧⌘B</code>）。
+            </p>
+          </div>
+          <span class="mono-index">1366 × 1024 PX // SPLIT-VIEW</span>
+        </div>
+        <div class="ipad-plate-canvas">
+          <button type="button" class="screen-frame-btn" data-lightbox-src="assets/screens/ipad-splitview.png?v=4" data-lightbox-title="FIG. 07 · iPad Pro Split-View 黑白透明毛玻璃三栏工作台">
+            <img src="assets/screens/ipad-splitview.png?v=4" width="1366" height="1024" decoding="async" alt="Pickup iPad Pro 三栏分屏透明毛玻璃工作台画面">
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: TYPOGRAPHIC THESIS -->
+    <section class="swiss-quote" aria-label="设计理念">
+      <div class="swiss-quote-side">
+        <p class="mono-index"><span class="swiss-square" aria-hidden="true"></span> 03 / 核心理念</p>
+      </div>
+      <div class="swiss-quote-body">
+        <blockquote>
+          <p>有些瞬间，<br>在<span>回头看</span>的时候才发光。</p>
+          <small>LOCAL FIRST // PORTABLE FOREVER</small>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- SECTION 04: DATA VAULT & AUTO-BACKUP ARCHITECTURE -->
+    <section class="swiss-band" id="privacy" aria-labelledby="privacy-title">
+      <div class="band-aside">
+        <div class="band-aside-sticky">
+          <p class="mono-index"><span class="swiss-square" aria-hidden="true"></span> 04 / 数据金库</p>
+          <h2 class="swiss-h2" id="privacy-title" style="margin-block-start: 1rem;">留在设备。<br>随时带走。</h2>
+          <p class="swiss-prose" style="margin-block-start: 1.25rem;">
+            没有服务器也没有云锁定。提供完整的本地导入导出、自动定时本地备份与逐字节存储体检机制。
+          </p>
+          <div style="margin-block-start: 1.5rem; border: 1px solid var(--rule-strong); display: inline-flex;">
+            <button type="button" class="swiss-btn swiss-btn-secondary" style="border-inline-end: 0;" command="show-modal" commandfor="schema-dialog">查阅格式规范 ↗</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="band-main privacy-grid">
+        <article class="privacy-cell">
+          <span class="mono-kicker">04.1 // 本地导入与导出</span>
+          <h3>Android v2 ZIP、AES-256 保险箱与 Markdown。</h3>
+          <p>一键导出或合并/替换导入标准 Android v2 <code>.zip</code>、CryptoKit PBKDF2 + AES-256-GCM <code>.pickupvault</code> 及可长期归档的 <code>.md.zip</code>。替换覆盖前自动留存回滚快照。</p>
+        </article>
+        <article class="privacy-cell">
+          <span class="mono-kicker">04.2 // 自动定时本地备份</span>
+          <h3>按计划写入「文件 App」、iCloud Drive 或 NAS。</h3>
+          <p>支持每 6 小时、每日首选时刻、每周、内容编辑后与退入后台触发自动备份，附带 SHA-256 完整性校验及历史份数自动轮换。</p>
+        </article>
+        <article class="privacy-cell">
+          <span class="mono-kicker">04.3 // 本地存储清理与体检</span>
+          <h3>清晰统计空间占用，一键回收孤儿媒体。</h3>
+          <p>精确核算文字、照片、视频与备份快照字节占比，定位缺失引用或孤儿冗余文件并一键释放本地容量。</p>
+        </article>
+        <article class="privacy-cell">
+          <span class="mono-kicker">04.4 // AI 零媒体披露机制</span>
+          <h3>发送前纯文本预览确认，绝不上传照片视频。</h3>
+          <p>每次 API 调用前展示条数、字符数及明确的 <code>0 bytes</code> 媒体发送承诺单，边界清晰可查。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 05: ZERO $99 DEVELOPER FEE SIDELOAD TERMINAL -->
+    <section class="swiss-band" id="build" aria-labelledby="build-title">
+      <div class="band-aside">
+        <div class="band-aside-sticky">
+          <p class="mono-index"><span class="swiss-square" aria-hidden="true"></span> 05 / 免费装机</p>
+          <h2 class="swiss-h2" id="build-title" style="margin-block-start: 1rem;">无需 $99。<br>自由侧载。</h2>
+          <p class="swiss-prose" style="margin-block-start: 1.25rem;">
+            采用 MIT 开源协议。不上架 App Store、无需付费 Apple 开发者账号，使用普通免费 Apple ID 即可在 iPhone 与 iPad 上安装使用。
+          </p>
+          <div style="margin-block-start: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+            <a class="mono-index" href="https://github.com/smartlotus/pickup-ios" target="_blank" rel="noopener noreferrer">GITHUB 应用仓库 ↗</a>
+            <a class="mono-index" href="https://github.com/smartlotus/pickup-ios/releases/latest" target="_blank" rel="noopener noreferrer">RELEASES 发布页 ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="band-main install-box">
+        <div class="install-tablist" role="tablist" aria-label="免开发者费安装方式" focusgroup="tablist nomemory">
+          <button type="button" role="tab" class="install-tab-btn" id="inst-tab-sidestore" aria-selected="true" focusgroupstart data-install-target="sidestore">01 · SideStore / AltStore</button>
+          <button type="button" role="tab" class="install-tab-btn" id="inst-tab-sideloadly" aria-selected="false" data-install-target="sideloadly">02 · Sideloadly</button>
+          <button type="button" role="tab" class="install-tab-btn" id="inst-tab-xcode" aria-selected="false" data-install-target="xcode">03 · Xcode 免费签名</button>
+        </div>
+
+        <div class="install-panels">
+          <div role="tabpanel" id="inst-panel-sidestore" aria-labelledby="inst-tab-sidestore">
+            <div class="install-panel-inner">
+              <h3>SideStore / AltStore — Wi-Fi 下每 7 天无线自动续签</h3>
+              <ol class="install-step-list">
+                <li>克隆仓库或从 Releases 下载已预生成的工程与脚手架包。</li>
+                <li>首次配对后配合 StosVPN，即可脱离电脑直接在 iPhone Wi-Fi 环境下每 7 天续签。</li>
+                <li>在「数据保险箱」绑定外部目录，即便签名意外过期日记也不会丢失。</li>
+              </ol>
+              <pre><code id="cmd-sidestore">git clone https://github.com/smartlotus/pickup-ios.git &amp;&amp; cd pickup-ios
+gh auth refresh -h github.com -s workflow &amp;&amp; bash scripts/enable_cloud_ipa_ci.sh</code></pre>
+              <div class="copy-row">
+                <button type="button" class="copy-btn" data-copy-target="cmd-sidestore">复制命令 ⧉</button>
+                <span class="copy-status" role="status"></span>
+              </div>
+            </div>
+          </div>
+
+          <div role="tabpanel" id="inst-panel-sideloadly" aria-labelledby="inst-tab-sideloadly" hidden="until-found">
+            <div class="install-panel-inner">
+              <h3>Sideloadly — 免费 Apple ID 拖拽打包直装</h3>
+              <ol class="install-step-list">
+                <li>连接 iPhone 或 iPad 至 Mac / Windows，将生成的 <code>PickupIOS.ipa</code> 拖入 Sideloadly 并使用免费 Apple ID 签名。</li>
+                <li>前往「设置 → 通用 → VPN 与设备管理」信任个人证书即可运行。</li>
+              </ol>
+              <pre><code id="cmd-sideloadly">git clone https://github.com/smartlotus/pickup-ios.git &amp;&amp; cd pickup-ios
+./scripts/package_ipa.sh build/Build/Products/Release-iphoneos/Pickup.app dist/PickupIOS.ipa</code></pre>
+              <div class="copy-row">
+                <button type="button" class="copy-btn" data-copy-target="cmd-sideloadly">复制命令 ⧉</button>
+                <span class="copy-status" role="status"></span>
+              </div>
+            </div>
+          </div>
+
+          <div role="tabpanel" id="inst-panel-xcode" aria-labelledby="inst-tab-xcode" hidden="until-found">
+            <div class="install-panel-inner">
+              <h3>Xcode — 免费 Personal Team 源码直连真机</h3>
+              <ol class="install-step-list">
+                <li>打开 <code>PickupIOS.xcodeproj</code>，在 Signing 中选择免费个人团队账号并修改 Bundle ID 后缀。</li>
+                <li>点击运行即可直装至已连接的 iPhone 或 iPad。</li>
+              </ol>
+              <pre><code id="cmd-xcode">git clone https://github.com/smartlotus/pickup-ios.git &amp;&amp; cd pickup-ios
+swift test &amp;&amp; open PickupIOS.xcodeproj</code></pre>
+              <div class="copy-row">
+                <button type="button" class="copy-btn" data-copy-target="cmd-xcode">复制命令 ⧉</button>
+                <span class="copy-status" role="status"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 06: FAQ INDEX -->
+    <section class="swiss-band" id="faq" aria-labelledby="faq-title">
+      <div class="band-aside">
+        <p class="mono-index"><span class="swiss-square" aria-hidden="true"></span> 06 / 常见问题</p>
+        <h2 class="swiss-h2" id="faq-title" style="margin-block-start: 1rem;">安装前的<br>几点说明。</h2>
+      </div>
+
+      <div class="band-main faq-list">
+        <details>
+          <summary>06.1 // 免费侧载 7 天签名过期后，日记和照片会丢吗？</summary>
+          <p>不会。只要不卸载 App，用同一 Apple ID 重新签名覆盖安装即可原样保留沙盒内容；开启外部文件夹定时自动备份更能双保险防丢。</p>
+        </details>
+        <details>
+          <summary>06.2 // 从 Android 版导出的 ZIP 能无损导入吗？</summary>
+          <p>100% 互通。iOS 版直接识别 Android v2 <code>backup.json</code> 与 <code>media/</code>，iOS 专属扩展字段写入独立的 <code>ios-extensions.json</code> 互不干扰。</p>
+        </details>
+        <details>
+          <summary>06.3 // 完全不用 AI 服务也能正常运行吗？</summary>
+          <p>可以。图文实况记录、红笔日历、去留回写、应用锁以及全套导入导出/定时备份均 100% 离线工作。</p>
+        </details>
+        <details>
+          <summary>06.4 // 墨黑与素白两种黑白美学是否同步内置？</summary>
+          <p>是的。iOS 原生端与展示官网均提供「墨黑毛玻璃」与「素白毛玻璃」纯黑白外观方案，风格彻底统一。</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- FOOTER COLOPHON -->
+    <footer class="swiss-footer">
+      <div class="footer-cell footer-col-brand">
+        <a class="footer-logo" href="#main-content">PICKUP<span>.</span></a>
+        <p class="swiss-prose" style="margin-block-start: 0.75rem; font-size: 0.875rem;">
+          为 iPhone 与 iPadOS 26 打造的纯本地瑞士网格黑白毛玻璃日记本。
+        </p>
+      </div>
+      <div class="footer-cell footer-col-meta">
+        <span class="spec-label">COLOPHON // 版权与协议</span>
+        <p style="font-size: 0.875rem;">© 2026 渚有潜 / Zhuyouqian · MIT License</p>
+        <p class="mono-index" style="margin-block-start: 0.5rem;">墨黑毛玻璃 + 瑞士存档纸栅格</p>
+      </div>
+      <div class="footer-cell footer-col-links">
+        <span class="spec-label">快速索引</span>
+        <div class="footer-links-stack">
+          <a href="https://github.com/smartlotus/pickup-ios" target="_blank" rel="noopener noreferrer">IOS 源码仓库 ↗</a>
+          <a href="https://github.com/smartlotus/pickup-ios/releases/latest" target="_blank" rel="noopener noreferrer">GITHUB RELEASES ↗</a>
+          <a href="en.html" lang="en" hreflang="en">ENGLISH VERSION (EN)</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Cinema Dialog -->
+  <dialog id="film-dialog" closedby="any" aria-labelledby="film-dialog-title">
+    <div class="dialog-surface">
+      <div class="dialog-head">
+        <h2 id="film-dialog-title">FIG. 00 // PICKUP FOR IOS · 60FPS 介绍影片</h2>
+        <button type="button" class="dialog-close-btn" command="close" commandfor="film-dialog" autofocus aria-label="关闭影片窗口">✕</button>
+      </div>
+      <div class="dialog-body">
+        <video id="intro-video" class="cinema-video" controls playsinline preload="none" width="1920" height="1080" poster="assets/video-poster.png?v=4">
+          <source src="assets/pickup-ios-intro.mp4?v=4" type="video/mp4">
+        </video>
+        <div class="chapter-row" role="group" aria-label="影片章节跳转">
+          <button type="button" class="sim-mini-btn" data-chapter-time="0">00:00 拾起日常</button>
+          <button type="button" class="sim-mini-btn" data-chapter-time="6">00:06 黑白毛玻璃</button>
+          <button type="button" class="sim-mini-btn" data-chapter-time="13">00:13 红笔时间线</button>
+          <button type="button" class="sim-mini-btn" data-chapter-time="23">00:23 数据金库与侧载</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Schema Dialog -->
+  <dialog id="schema-dialog" closedby="any" aria-labelledby="schema-dialog-title">
+    <div class="dialog-surface">
+      <div class="dialog-head">
+        <h2 id="schema-dialog-title">SPEC // PICKUP PORTABLE BACKUP V2 &amp; .PICKUPVAULT</h2>
+        <button type="button" class="dialog-close-btn" command="close" commandfor="schema-dialog" autofocus aria-label="关闭规范窗口">✕</button>
+      </div>
+      <div class="dialog-body">
+        <pre class="vault-format-pre"><code>{
+  "format": "pickup-portable-backup",
+  "formatVersion": 2,
+  "exportedAt": "2026-11-17T22:30:00Z",
+  "entries": [
+    {
+      "id": "demo-1",
+      "content": "下班换了一条绕远的路...",
+      "media": [{ "id": "m_01", "type": "motionPhoto", "path": "media/media_0000.jpg", "motionVideoPath": "media/media_0001.mov" }],
+      "songInfo": "晚风 — 夜间电台",
+      "comments": [{ "text": "回头看，偶尔绕点远路是对的。", "timestamp": "2026-11-17T20:48:00Z" }]
+    }
+  ],
+  "aiEntries": []
+}
+
+// CryptoKit AES-256-GCM .pickupvault
+{
+  "format": "pickup-ios-vault",
+  "version": 1,
+  "kdf": "pbkdf2-hmac-sha256",
+  "iterations": 80000
+}</code></pre>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Screenshot Lightbox Dialog -->
+  <dialog id="lightbox-dialog" closedby="any" aria-labelledby="lightbox-title">
+    <div class="dialog-surface">
+      <div class="dialog-head">
+        <h2 id="lightbox-title">实机印样预览</h2>
+        <button type="button" class="dialog-close-btn" command="close" commandfor="lightbox-dialog" autofocus aria-label="关闭大图窗口">✕</button>
+      </div>
+      <div class="dialog-body">
+        <img id="lightbox-img" class="lightbox-img" src="assets/icon.png?v=4" width="588" height="1278" alt="">
+      </div>
+    </div>
+  </dialog>
+  <script src="/picks-shell.js" defer></script>
+</body>
+</html>

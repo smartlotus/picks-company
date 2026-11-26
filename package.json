@@ -1,0 +1,12 @@
+{
+  "name": "picks-company-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assemble": "python3 scripts/build_pages.py && python3 scripts/assemble.py",
+    "serve": "python3 -m http.server 8799 --directory site",
+    "deploy": "python3 scripts/build_pages.py && python3 scripts/assemble.py && wrangler pages deploy site --project-name picks-company --branch main",
+    "build": "python3 scripts/build_pages.py"
+  }
+}
